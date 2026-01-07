@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ----------------------------------------------------------------------
+// 1. MODELO: TemplateType (Anteriormente template_type)
+// ----------------------------------------------------------------------
+model TemplateType { // Usamos PascalCase para la convención de TypeScript
+  id    String @id @default(uuid()) @db.VarChar(36)
+  name  String @unique(map: "template_type_name_unique") @db.VarChar(50)
+
+  // Relación inversa con la tabla 'Template'
+  templates Template[] // Referencia al nuevo nombre del modelo
+
+  @@map("template_type") // Mapea a la tabla de la BD en snake_case
+}
+
+// ----------------------------------------------------------------------
+// 2. MODELO: Template (Anteriormente template)
+// ----------------------------------------------------------------------
+model Template { // Usamos PascalCase para la convención de TypeScript
+  id               String    @id @default(uuid()) @db.VarChar(36)
+  name             String    @unique(map: "template_nombre_unique") @db.VarChar(255)
+  description      String?   @db.Text
+  created_at       DateTime? @default(now()) @db.Timestamp(0)
+  updated_at       DateTime? @updatedAt @db.Timestamp(0)
+  template_settings Json?
+  status           Boolean   @db.TinyInt
+  component_order Json?
+
+  // RELACIÓN AL TIPO:
+  typeId           String    @db.VarChar(36)
+  type             TemplateType @relation(fields: [typeId], references: [id]) // Referencia al nuevo nombre del modelo
+  
+  // Relación con TemplateComponent
+  components       TemplateComponent[] // Referencia al nuevo nombre del modelo
+
+  @@map("template") // Mapea a la tabla de la BD en snake_case
+}
+
+// ----------------------------------------------------------------------
+// 3. MODELO: TemplateComponent (Anteriormente template_component)
+// ----------------------------------------------------------------------
+model TemplateComponent { // Usamos PascalCase para la convención de TypeScript
+  id                   String    @id @default(uuid()) @db.VarChar(36)
+  id_template          String    @db.VarChar(36)
+  component            String    @db.VarChar(255)
+  component_settings    Json?
+  status               Boolean   @db.TinyInt
+  created_at           DateTime? @default(now()) @db.Timestamp(0)
+  updated_at           DateTime? @updatedAt @db.Timestamp(0)
+
+
+  template Template @relation(fields: [id_template], references: [id]) // Referencia al nuevo nombre del modelo
+
+  @@map("template_component") // Mapea a la tabla de la BD en snake_case
+}
